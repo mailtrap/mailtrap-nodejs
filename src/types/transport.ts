@@ -1,4 +1,3 @@
-/// <reference types="node" preserve="true" />
 import { Readable } from "node:stream";
 import { Url } from "node:url";
 import { SendMailOptions, Transport, Transporter } from "nodemailer";
