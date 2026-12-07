@@ -1,3 +1,29 @@
+## [6.3.0] - 2026-12-07
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* Add rejected_at to the thread message delivery by @piobeny in https://github.com/mailtrap/mailtrap-nodejs/pull/187
+* fix: preserve message body responses as text by @pcbeingused33 in https://github.com/mailtrap/mailtrap-nodejs/pull/186
+* Keep the API token out of errors thrown by the client by @Rabsztok in https://github.com/mailtrap/mailtrap-nodejs/pull/190
+* Add Subscription Topics and topic fields on campaigns, contacts, imports, suppressions, email logs and webhooks by @Rabsztok in https://github.com/mailtrap/mailtrap-nodejs/pull/188
+* Add suppressions list time filters and paging, and the any stream by @Rabsztok in https://github.com/mailtrap/mailtrap-nodejs/pull/189
+### Dependencies
+* build(deps): bump the minor-and-patch group with 5 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/191
+* build(deps-dev): bump the jest group across 1 directory with 4 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/193
+* build(deps-dev): bump the babel group across 1 directory with 3 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/192
+* build(deps-dev): bump rimraf from 5.0.10 to 6.1.4 by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/196
+* build(deps-dev): bump the lint group with 7 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/195
+* build(deps-dev): bump nodemailer from 10.6.0 to 10.6.1 in the minor-and-patch group by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/194
+* build(deps-dev): bump @babel/core from 8.1.2 to 8.1.3 in the babel group by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/198
+* build(deps-dev): bump @types/node from 22.20.5 to 22.20.7 in the minor-and-patch group by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/197
+
+## New Contributors
+* @pcbeingused33 made their first contribution in https://github.com/mailtrap/mailtrap-nodejs/pull/186
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-nodejs/compare/v6.2.1...v6.3.0
+
 ## [6.2.1] - 2026-11-13
 
 ## What's Changed
