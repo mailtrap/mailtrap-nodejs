@@ -1,3 +1,4 @@
+/// <reference types="node" preserve="true" />
 import CONFIG from "../config";
 
 import { NodemailerContent } from "../types/transport";

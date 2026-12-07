@@ -1,3 +1,4 @@
+/// <reference types="node" preserve="true" />
 export type CustomVariables = Record<string, string | number | boolean>;
 
 export type MailtrapHeaders = Record<string, string>;
