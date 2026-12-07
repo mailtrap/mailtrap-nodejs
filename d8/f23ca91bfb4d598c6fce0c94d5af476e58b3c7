@@ -1,0 +1,21 @@
+src/index.ts
+  s_79d09208ce4539::t_207a8dae3d4e29 1-2
+tsconfig.build.json
+  s_79d09208ce4539::t_04e451237a0a59 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d8f23ca91bfb4d598c6fce0c94d5af476e58b3c7",
+  "prompts": {},
+  "sessions": {
+    "s_79d09208ce4539": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20a86a5a-e252-4611-8e17-4dd0311fdf64",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
