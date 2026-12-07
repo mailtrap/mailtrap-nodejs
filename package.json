@@ -18,6 +18,7 @@
     "@types/qs": "^6.15.0",
     "@typescript-eslint/eslint-plugin": "^5.57.1",
     "@typescript-eslint/parser": "^5.57.1",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "axios-mock-adapter": "^1.21.2",
     "babel-jest": "^30.5.2",
     "eslint": "^7.32.0 || ^8.2.0",
@@ -31,7 +32,7 @@
     "prettier": "^2.6.2",
     "rimraf": "^6.1.4",
     "ts-node": "^10.2.1",
-    "typescript": "^5.0.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "engines": {
     "node": ">=22",
