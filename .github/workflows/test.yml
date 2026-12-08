@@ -84,7 +84,7 @@ jobs:
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           echo '{ "private": true }' > package.json
-          yarn add "$RUNNER_TEMP/mailtrap.tgz" "nodemailer@^${{ matrix.nodemailer }}" ${{ matrix.types }} typescript@^5 @types/node@^22
+          yarn add "$RUNNER_TEMP/mailtrap.tgz" "nodemailer@^${{ matrix.nodemailer }}" ${{ matrix.types }} typescript@^6 @types/node@^22
           cat > index.ts <<'EOF'
           import { createTransport } from "nodemailer";
           import { MailtrapClient, MailtrapTransport } from "mailtrap";
@@ -96,18 +96,17 @@ jobs:
           client.send({ from: { email: "a@example.com" }, to: [{ email: "b@example.com" }], subject: "s", text: "t" });
           EOF
           cp index.ts index.mts
+      # TypeScript 6 turns both interop flags on by default, and deprecates node10 and
+      # turning them off: keep how older TypeScript versions see a CommonJS consumer.
       - name: Type-check a CommonJS consumer without esModuleInterop
         working-directory: ${{ runner.temp }}/consumer
-        run: yarn tsc --noEmit --strict --skipLibCheck --module commonjs --moduleResolution node10 --types node index.ts
-      - name: Type-check a native ESM consumer
-        working-directory: ${{ runner.temp }}/consumer
-        run: yarn tsc --noEmit --strict --skipLibCheck --module nodenext --moduleResolution nodenext --types node index.mts
+        run: yarn tsc --noEmit --strict --skipLibCheck --module commonjs --moduleResolution node10 --esModuleInterop false --allowSyntheticDefaultImports false --ignoreDeprecations 6.0 --types node index.ts
       # TypeScript 6+ leaves node out of types by default, so the declarations must
       # load Node's types themselves: skipLibCheck would hide it if they didn't. Only
       # the nodemailer 10 leg can tell, since @types/nodemailer loads them as well.
-      - name: Type-check a native ESM consumer with TypeScript 7 defaults
+      - name: Type-check a native ESM consumer
         working-directory: ${{ runner.temp }}/consumer
-        run: node "$GITHUB_WORKSPACE/node_modules/@typescript/native/bin/tsc" --noEmit --strict --module nodenext index.mts
+        run: yarn tsc --noEmit --strict --module nodenext --moduleResolution nodenext index.mts
       - name: Load the build from CommonJS and native ESM
         working-directory: ${{ runner.temp }}/consumer
         run: |
