@@ -26,6 +26,10 @@ jobs:
           node-version-file: .tool-versions
           cache: 'yarn'
       - run: yarn install --frozen-lockfile
+      # @typescript/old, the TypeScript 6 behind the "typescript" alias, also ships a
+      # tsc bin. Yarn links direct dependencies' bins last, so @typescript/native wins.
+      - name: Check that tsc is TypeScript 7
+        run: yarn --silent tsc --version | grep '^Version 7\.'
       - run: yarn lint
       - run: yarn test
 
@@ -98,3 +102,14 @@ jobs:
       - name: Type-check a native ESM consumer
         working-directory: ${{ runner.temp }}/consumer
         run: yarn tsc --noEmit --strict --skipLibCheck --module nodenext --moduleResolution nodenext --types node index.mts
+      # TypeScript 6+ leaves node out of types by default, so the declarations must
+      # load Node's types themselves: skipLibCheck would hide it if they didn't. Only
+      # the nodemailer 10 leg can tell, since @types/nodemailer loads them as well.
+      - name: Type-check a native ESM consumer with TypeScript 7 defaults
+        working-directory: ${{ runner.temp }}/consumer
+        run: node "$GITHUB_WORKSPACE/node_modules/@typescript/native/bin/tsc" --noEmit --strict --module nodenext index.mts
+      - name: Load the build from CommonJS and native ESM
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          node -e 'const { MailtrapClient, MailtrapTransport } = require("mailtrap"); new MailtrapClient({ token: "token" }); MailtrapTransport({ token: "token" });'
+          node --input-type=module -e 'import { MailtrapClient, MailtrapTransport } from "mailtrap";'
