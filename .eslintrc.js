@@ -1,4 +1,5 @@
 module.exports = {
+  root: true,
   env: {
     node: true,
     es2021: true,
@@ -11,6 +12,9 @@ module.exports = {
   parser: "@typescript-eslint/parser",
   parserOptions: {
     project: "tsconfig.json",
+    // typescript-eslint 5 supports TypeScript <5.2 only; lint runs on the
+    // TypeScript 6 API the "typescript" alias points to.
+    warnOnUnsupportedTypeScriptVersion: false,
   },
   plugins: ["@typescript-eslint"],
   rules: {},
