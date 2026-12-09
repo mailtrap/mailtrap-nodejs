@@ -1,0 +1,102 @@
+# Keeps the TypeScript dev dependencies current. package.json installs them under npm: aliases,
+# which Dependabot skips: "typescript" is @typescript/typescript6, the TypeScript 6 API that
+# typescript-eslint needs, and "@typescript/native" is typescript@^7, the tsc of build and CI.
+# Every week this resolves them again within their package.json ranges and opens a pull request.
+#
+# Delete this workflow together with the aliases, once typescript-eslint supports TypeScript 7
+# (typescript-eslint/typescript-eslint#10940).
+name: Update TypeScript
+
+on:
+  schedule:
+    # Mondays, 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  PR_BRANCH: update-typescript
+  TITLE: "build(deps-dev): bump TypeScript"
+  # The yarn.lock entries of the two aliases and of @typescript/old, the TypeScript 6 that
+  # @typescript/typescript6 wraps.
+  ENTRIES: '^"?(@typescript/native@npm:typescript@|typescript@npm:@typescript/typescript6@|@typescript/old@npm:typescript@)'
+
+jobs:
+  update:
+    name: Update TypeScript and open a pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          package-manager-cache: false
+
+      - name: Resolve the TypeScript entries again
+        id: resolve
+        run: |
+          versions() {
+            awk -v re="$ENTRIES" '$0 ~ re { name = $0; sub(/@npm:.*/, "", name); getline; print name, $2 }' yarn.lock \
+              | tr -d '"' | sort
+          }
+
+          versions > "$RUNNER_TEMP/before"
+          # Without its lockfile entry, yarn resolves a dependency to the newest version in its range.
+          awk -v RS= -v ORS='\n\n' -v re="$ENTRIES" '$0 !~ re' yarn.lock > "$RUNNER_TEMP/yarn.lock"
+          mv "$RUNNER_TEMP/yarn.lock" yarn.lock
+          # No scripts: "prepare" would build here. The pull request's CI builds, with a read-only token.
+          yarn install --ignore-scripts
+          versions > "$RUNNER_TEMP/after"
+
+          join "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" \
+            | awk '$2 != $3 { printf "- `%s` from %s to %s\n", $1, $2, $3 }' > "$RUNNER_TEMP/changes"
+          if [ -s "$RUNNER_TEMP/changes" ]; then
+            cat "$RUNNER_TEMP/changes"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "TypeScript is up to date"
+          fi
+
+      - name: Open or update the pull request
+        if: steps.resolve.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The branch already holds this update on top of the current main: a push would only
+          # restart CI and drop the approvals.
+          if git fetch origin "$PR_BRANCH" 2>/dev/null && git diff --quiet FETCH_HEAD; then
+            echo "The pull request is up to date"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$PR_BRANCH"
+          git commit -m "$TITLE" -- yarn.lock
+          git push --force origin "$PR_BRANCH"
+
+          # The backticks are Markdown.
+          # shellcheck disable=SC2016
+          {
+            printf 'Dependabot skips `npm:` aliased dependencies, so the Update TypeScript workflow bumps them:\n\n'
+            cat "$RUNNER_TEMP/changes"
+            printf '\n`@typescript/native` is the `tsc` of build and CI. `typescript` is `@typescript/typescript6`, the TypeScript 6 API that ESLint loads, and `@typescript/old` is the TypeScript 6 it wraps.\n'
+          } > "$RUNNER_TEMP/body"
+
+          if [ -n "$(gh pr list --head "$PR_BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$PR_BRANCH" --body-file "$RUNNER_TEMP/body"
+          else
+            gh pr create --base main --head "$PR_BRANCH" --title "$TITLE" --label dependencies \
+              --body-file "$RUNNER_TEMP/body"
+          fi
