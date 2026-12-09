@@ -93,9 +93,8 @@ jobs:
               echo "The pull request is up to date"
               exit 0
             fi
-            # As Dependabot does, leave it alone once someone else has pushed to it: the
-            # force-push below would drop their commits. An amend or a rebase keeps the author,
-            # so the committer has to be the bot too.
+            # As Dependabot does, leave it alone once someone else has pushed to it. Check the
+            # committer too: an amend or a rebase keeps the author.
             if [ "$(git log -1 --format='%an|%cn' "$head")" != "$bot|$bot" ]; then
               echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
               exit 0
@@ -107,7 +106,7 @@ jobs:
           git checkout -B "$PR_BRANCH"
           git commit -m "$TITLE" -- yarn.lock
           # Fails instead of overwriting a push made to the branch since the fetch above.
-          git push --force-with-lease="refs/heads/$PR_BRANCH:$head" origin "$PR_BRANCH"
+          git push --force-with-lease="$PR_BRANCH:$head" origin "$PR_BRANCH"
 
           # The backticks are Markdown.
           # shellcheck disable=SC2016
