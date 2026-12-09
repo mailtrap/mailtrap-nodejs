@@ -80,24 +80,34 @@ jobs:
           bot="github-actions[bot]"
           open_pr="$(gh pr list --head "$PR_BRANCH" --state open --json number --jq '.[].number')"
 
-          # The branch already holds this update on top of the current main: a push would only
-          # restart CI and drop the approvals.
-          if git fetch origin "$PR_BRANCH" 2>/dev/null && git diff --quiet FETCH_HEAD; then
-            echo "The pull request is up to date"
-            exit 0
+          # The branch's head, empty while the branch doesn't exist.
+          head=""
+          if git fetch origin "$PR_BRANCH" 2>/dev/null; then
+            head="$(git rev-parse FETCH_HEAD)"
           fi
-          # As Dependabot does, leave an open pull request alone once someone else has pushed to
-          # it: the force-push below would drop their commits.
-          if [ -n "$open_pr" ] && [ "$(git log -1 --format=%an FETCH_HEAD)" != "$bot" ]; then
-            echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
-            exit 0
+
+          if [ -n "$open_pr" ]; then
+            # The pull request already holds this update on top of the current main: a push would
+            # only restart CI and drop the approvals.
+            if git diff --quiet "$head"; then
+              echo "The pull request is up to date"
+              exit 0
+            fi
+            # As Dependabot does, leave it alone once someone else has pushed to it: the
+            # force-push below would drop their commits. An amend or a rebase keeps the author,
+            # so the committer has to be the bot too.
+            if [ "$(git log -1 --format='%an|%cn' "$head")" != "$bot|$bot" ]; then
+              echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
+              exit 0
+            fi
           fi
 
           git config user.name "$bot"
           git config user.email "$bot@users.noreply.github.com"
           git checkout -B "$PR_BRANCH"
           git commit -m "$TITLE" -- yarn.lock
-          git push --force origin "$PR_BRANCH"
+          # Fails instead of overwriting a push made to the branch since the fetch above.
+          git push --force-with-lease="refs/heads/$PR_BRANCH:$head" origin "$PR_BRANCH"
 
           # The backticks are Markdown.
           # shellcheck disable=SC2016
