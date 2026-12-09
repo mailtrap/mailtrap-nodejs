@@ -52,6 +52,10 @@ jobs:
           }
 
           versions > "$RUNNER_TEMP/before"
+          if [ ! -s "$RUNNER_TEMP/before" ]; then
+            echo "::error::yarn.lock has no aliased TypeScript entries: delete this workflow"
+            exit 1
+          fi
           # Without its lockfile entry, yarn resolves a dependency to the newest version in its range.
           awk -v RS= -v ORS='\n\n' -v re="$ENTRIES" '$0 !~ re' yarn.lock > "$RUNNER_TEMP/yarn.lock"
           mv "$RUNNER_TEMP/yarn.lock" yarn.lock
@@ -73,24 +77,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          bot="github-actions[bot]"
           open_pr="$(gh pr list --head "$PR_BRANCH" --state open --json number --jq '.[].number')"
-          if git fetch origin "$PR_BRANCH" 2>/dev/null; then
-            # The branch already holds this update on top of the current main: a push would only
-            # restart CI and drop the approvals.
-            if git diff --quiet FETCH_HEAD; then
-              echo "The pull request is up to date"
-              exit 0
-            fi
-            # As Dependabot does, leave an open pull request alone once someone else has pushed to
-            # it: the force-push below would drop their commits.
-            if [ -n "$open_pr" ] && [ "$(git log -1 --format=%an FETCH_HEAD)" != "github-actions[bot]" ]; then
-              echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
-              exit 0
-            fi
+
+          # The branch already holds this update on top of the current main: a push would only
+          # restart CI and drop the approvals.
+          if git fetch origin "$PR_BRANCH" 2>/dev/null && git diff --quiet FETCH_HEAD; then
+            echo "The pull request is up to date"
+            exit 0
+          fi
+          # As Dependabot does, leave an open pull request alone once someone else has pushed to
+          # it: the force-push below would drop their commits.
+          if [ -n "$open_pr" ] && [ "$(git log -1 --format=%an FETCH_HEAD)" != "$bot" ]; then
+            echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
+            exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "$bot"
+          git config user.email "$bot@users.noreply.github.com"
           git checkout -B "$PR_BRANCH"
           git commit -m "$TITLE" -- yarn.lock
           git push --force origin "$PR_BRANCH"
