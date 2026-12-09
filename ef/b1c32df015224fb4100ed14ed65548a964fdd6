@@ -1,0 +1,20 @@
+.github/workflows/update-typescript.yml
+  s_9f8c82594d8c94::t_04b4ca4dc10b93 76-89
+  s_9f8c82594d8c94::t_edf588ec053f99 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "efb1c32df015224fb4100ed14ed65548a964fdd6",
+  "prompts": {},
+  "sessions": {
+    "s_9f8c82594d8c94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "39ae3611-3044-41bc-8ead-a91c90051b7d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
