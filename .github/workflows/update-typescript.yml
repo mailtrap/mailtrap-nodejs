@@ -73,11 +73,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The branch already holds this update on top of the current main: a push would only
-          # restart CI and drop the approvals.
-          if git fetch origin "$PR_BRANCH" 2>/dev/null && git diff --quiet FETCH_HEAD; then
-            echo "The pull request is up to date"
-            exit 0
+          open_pr="$(gh pr list --head "$PR_BRANCH" --state open --json number --jq '.[].number')"
+          if git fetch origin "$PR_BRANCH" 2>/dev/null; then
+            # The branch already holds this update on top of the current main: a push would only
+            # restart CI and drop the approvals.
+            if git diff --quiet FETCH_HEAD; then
+              echo "The pull request is up to date"
+              exit 0
+            fi
+            # As Dependabot does, leave an open pull request alone once someone else has pushed to
+            # it: the force-push below would drop their commits.
+            if [ -n "$open_pr" ] && [ "$(git log -1 --format=%an FETCH_HEAD)" != "github-actions[bot]" ]; then
+              echo "::warning::Someone else pushed to $PR_BRANCH, so its pull request is left as it is"
+              exit 0
+            fi
           fi
 
           git config user.name "github-actions[bot]"
@@ -94,7 +103,7 @@ jobs:
             printf '\n`@typescript/native` is the `tsc` of build and CI. `typescript` is `@typescript/typescript6`, the TypeScript 6 API that ESLint loads, and `@typescript/old` is the TypeScript 6 it wraps.\n'
           } > "$RUNNER_TEMP/body"
 
-          if [ -n "$(gh pr list --head "$PR_BRANCH" --state open --json number --jq '.[].number')" ]; then
+          if [ -n "$open_pr" ]; then
             gh pr edit "$PR_BRANCH" --body-file "$RUNNER_TEMP/body"
           else
             gh pr create --base main --head "$PR_BRANCH" --title "$TITLE" --label dependencies \
