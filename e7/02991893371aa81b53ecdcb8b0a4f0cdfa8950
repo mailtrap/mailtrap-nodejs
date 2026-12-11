@@ -1,0 +1,27 @@
+tsconfig.json
+  s_79d09208ce4539::t_27d72a3893120c 4-5,7-8
+.eslintrc.js
+  s_79d09208ce4539::t_f411833ed70f45 2
+yarn.lock
+  s_79d09208ce4539::t_c57c097b3908fc 1834-1964,5810-5815
+src/lib/transport-esm.mts
+  s_79d09208ce4539::t_a54d34b5e43cd2 3-6
+package.json
+  s_79d09208ce4539::t_35c2d451911ebf 21,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e702991893371aa81b53ecdcb8b0a4f0cdfa8950",
+  "prompts": {},
+  "sessions": {
+    "s_79d09208ce4539": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20a86a5a-e252-4611-8e17-4dd0311fdf64",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+src/types/mailtrap.ts
+  s_79d09208ce4539::t_9722aa880c8f70 1
+src/adapters/content.ts
+  s_79d09208ce4539::t_6f300ab0aabce9 1
+src/lib/webhooks/verify-signature.ts
+  s_79d09208ce4539::t_364930d70a0bb1 1
+src/types/transport.ts
+  s_79d09208ce4539::t_90c4772218dac1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "825590a7d89e7449941274448908739bfeb24789",
+  "prompts": {},
+  "sessions": {
+    "s_79d09208ce4539": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20a86a5a-e252-4611-8e17-4dd0311fdf64",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}

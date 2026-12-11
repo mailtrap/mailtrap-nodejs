@@ -1,0 +1,20 @@
+.github/workflows/test.yml
+  s_2f8bfd07d138c9::t_a778d590864f5f 29-32
+  s_2f8bfd07d138c9::t_0645d742eb7d93 105-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a83399feb4a4871ff508a5bf503276916f981d7",
+  "prompts": {},
+  "sessions": {
+    "s_2f8bfd07d138c9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a53d429-1880-422c-b18b-72bf2980983c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}

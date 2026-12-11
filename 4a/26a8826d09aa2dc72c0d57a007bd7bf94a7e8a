@@ -1,0 +1,19 @@
+.eslintrc.js
+  s_2f8bfd07d138c9::t_1f0c1802a7f838 15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a26a8826d09aa2dc72c0d57a007bd7bf94a7e8a",
+  "prompts": {},
+  "sessions": {
+    "s_2f8bfd07d138c9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a53d429-1880-422c-b18b-72bf2980983c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
