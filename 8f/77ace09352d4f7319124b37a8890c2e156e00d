@@ -1,0 +1,26 @@
+README.md
+  h_68ae9308e52348 267
+examples/contacts/everything.ts
+  h_68ae9308e52348 5,60-76
+src/__tests__/lib/api/Contacts.test.ts
+  h_68ae9308e52348 12
+src/__tests__/lib/api/resources/Contacts.test.ts
+  h_68ae9308e52348 7-10,89-90,113-218
+src/lib/api/Contacts.ts
+  h_68ae9308e52348 6-7,18
+src/lib/api/resources/Contacts.ts
+  h_68ae9308e52348 8-9,25-45
+src/types/api/contacts.ts
+  h_68ae9308e52348 47-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f77ace09352d4f7319124b37a8890c2e156e00d",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
