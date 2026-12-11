@@ -1,0 +1,32 @@
+README.md
+  h_68ae9308e52348 269
+examples/contact-segments/everything.ts
+  h_68ae9308e52348 1-57
+src/__tests__/lib/api/ContactSegments.test.ts
+  h_68ae9308e52348 1-20
+src/__tests__/lib/api/resources/ContactSegments.test.ts
+  h_68ae9308e52348 1-362
+src/__tests__/lib/mailtrap-client.test.ts
+  h_68ae9308e52348 14,861-886
+src/lib/MailtrapClient.ts
+  h_68ae9308e52348 16,218-225
+src/lib/api/ContactSegments.ts
+  h_68ae9308e52348 1-24
+src/lib/api/resources/ContactSegments.ts
+  h_68ae9308e52348 1-102
+src/types/api/contact-segments.ts
+  h_68ae9308e52348 1-79
+src/types/api/contacts.ts
+  h_68ae9308e52348 52-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf1f6c28d1238c9086bca9f7570896171cc82d16",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
