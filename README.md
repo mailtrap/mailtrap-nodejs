@@ -266,6 +266,7 @@ Contact management:
 
 - Contacts CRUD & listing (filter by list, segment, status or email) – [`contacts/everything.ts`](examples/contacts/everything.ts)
 - Contact lists CRUD – [`contact-lists/everything.ts`](examples/contact-lists/everything.ts)
+- Contact segments CRUD – [`contact-segments/everything.ts`](examples/contact-segments/everything.ts)
 - Custom fields CRUD – [`contact-fields/everything.ts`](examples/contact-fields/everything.ts)
 - Import/Export – [`contact-imports/everything.ts`](examples/contact-imports/everything.ts), [`contact-exports/everything.ts`](examples/contact-exports/everything.ts)
 - Events – [`contact-events/everything.ts`](examples/contact-events/everything.ts)

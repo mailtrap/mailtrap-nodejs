@@ -13,6 +13,7 @@ import ContactExportsBaseAPI from "./api/ContactExports";
 import ContactFieldsBaseAPI from "./api/ContactFields";
 import ContactImportsBaseAPI from "./api/ContactImports";
 import ContactListsBaseAPI from "./api/ContactLists";
+import ContactSegmentsBaseAPI from "./api/ContactSegments";
 import ContactsBaseAPI from "./api/Contacts";
 import EmailCampaignsBaseAPI from "./api/EmailCampaigns";
 import EmailLogsBaseAPI from "./api/EmailLogs";
@@ -214,6 +215,14 @@ export default class MailtrapClient {
   get contactLists() {
     const accountId = this.validateAccountIdPresence();
     return new ContactListsBaseAPI(this.axios, accountId);
+  }
+
+  /**
+   * Getter for Contact Segments API.
+   */
+  get contactSegments() {
+    const accountId = this.validateAccountIdPresence();
+    return new ContactSegmentsBaseAPI(this.axios, accountId);
   }
 
   /**

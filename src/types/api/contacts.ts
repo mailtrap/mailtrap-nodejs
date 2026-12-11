@@ -49,7 +49,10 @@ export interface ContactResponse {
 export interface ListContactsParams {
   /** Return only contacts in this list, as returned by `client.contactLists`. */
   list_id?: number;
-  /** Return only contacts that match this segment, unsubscribed ones included. */
+  /**
+   * Return only contacts that match this segment, as returned by
+   * `client.contactSegments`. Unsubscribed contacts are included.
+   */
   segment_id?: number;
   status?: "subscribed" | "unsubscribed";
   /** Return only contacts whose email contains this value (case-insensitive). */
