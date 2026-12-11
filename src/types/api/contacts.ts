@@ -44,3 +44,41 @@ export interface ContactUpdateData extends ContactData {
 export interface ContactResponse {
   data: Contact;
 }
+
+/** Filters and pagination of `contacts.getList`. Only the ones given are sent. */
+export interface ListContactsParams {
+  /** Return only contacts in this list, as returned by `client.contactLists`. */
+  list_id?: number;
+  /** Return only contacts that match this segment, unsubscribed ones included. */
+  segment_id?: number;
+  status?: "subscribed" | "unsubscribed";
+  /** Return only contacts whose email contains this value (case-insensitive). */
+  email?: string;
+  /** Number of contacts per page. Maximum 50, defaults to 25. */
+  per_page?: number;
+  /**
+   * Cursor of the page to get. Accepts `pagination.next_token` as is; leave
+   * it out, or pass `null`, for the first page.
+   */
+  token?: string | null;
+}
+
+/** Cursor pagination metadata returned with the contacts list. */
+export interface ContactsPagination {
+  /** The cursor of the current page, or `null` on the first page. */
+  token: string | null;
+  /** Always `null`: the cursor can't go backwards. */
+  prev_token: string | null;
+  /** Cursor of the next page, or `null` on the last page. */
+  next_token: string | null;
+  first_url: string;
+  /** Always `null`: the cursor can't go backwards. */
+  prev_url: string | null;
+  current_url: string;
+  next_url: string | null;
+}
+
+export interface ListContactsResponse {
+  data: Contact[];
+  pagination: ContactsPagination;
+}

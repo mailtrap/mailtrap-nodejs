@@ -264,7 +264,7 @@ Inbound Email:
 
 Contact management:
 
-- Contacts CRUD & listing – [`contacts/everything.ts`](examples/contacts/everything.ts)
+- Contacts CRUD & listing (filter by list, segment, status or email) – [`contacts/everything.ts`](examples/contacts/everything.ts)
 - Contact lists CRUD – [`contact-lists/everything.ts`](examples/contact-lists/everything.ts)
 - Custom fields CRUD – [`contact-fields/everything.ts`](examples/contact-fields/everything.ts)
 - Import/Export – [`contact-imports/everything.ts`](examples/contact-imports/everything.ts), [`contact-exports/everything.ts`](examples/contact-exports/everything.ts)
