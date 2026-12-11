@@ -4,7 +4,10 @@ import AxiosMockAdapter from "axios-mock-adapter";
 import ContactsApi from "../../../../lib/api/resources/Contacts";
 import handleSendingError from "../../../../lib/axios-logger";
 import MailtrapError from "../../../../lib/MailtrapError";
-import { ContactSubscriptionTopic } from "../../../../types/api/contacts";
+import {
+  ContactSubscriptionTopic,
+  ListContactsResponse,
+} from "../../../../types/api/contacts";
 
 import CONFIG from "../../../../config";
 
@@ -83,6 +86,8 @@ describe("lib/api/resources/Contacts: ", () => {
   describe("class ContactsApi(): ", () => {
     describe("init: ", () => {
       it("initializes with all necessary params.", () => {
+        expect(contactsAPI).toHaveProperty("getList");
+        expect(contactsAPI).toHaveProperty("get");
         expect(contactsAPI).toHaveProperty("create");
         expect(contactsAPI).toHaveProperty("update");
         expect(contactsAPI).toHaveProperty("delete");
@@ -103,6 +108,112 @@ describe("lib/api/resources/Contacts: ", () => {
 
   afterEach(() => {
     mock.reset();
+  });
+
+  describe("getList(): ", () => {
+    const endpoint = `${GENERAL_ENDPOINT}/api/accounts/${accountId}/contacts`;
+    const nextToken =
+      "WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd";
+
+    const listResponse: ListContactsResponse = {
+      data: [
+        {
+          id: "018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132",
+          email: "john.smith@example.com",
+          created_at: 1742820600230,
+          updated_at: 1742820600230,
+          list_ids: [1, 2],
+          status: "subscribed",
+          fields: { first_name: "John", last_name: "Smith" },
+        },
+        {
+          id: "018dd5e3-f6d2-7c00-8f9b-000000000002",
+          email: "jane.doe@example.com",
+          created_at: 1742906999123,
+          updated_at: 1742906999123,
+          list_ids: [3],
+          status: "unsubscribed",
+          fields: {},
+        },
+      ],
+      pagination: {
+        token: null,
+        prev_token: null,
+        next_token: nextToken,
+        first_url: `${endpoint}?per_page=25`,
+        prev_url: null,
+        current_url: `${endpoint}?per_page=25`,
+        next_url: `${endpoint}?per_page=25&token=${nextToken}`,
+      },
+    };
+
+    it("gets the first page of contacts with no filters.", async () => {
+      expect.assertions(3);
+
+      mock.onGet(endpoint).reply(200, listResponse);
+      const result = await contactsAPI.getList();
+
+      expect(mock.history.get[0].url).toEqual(endpoint);
+      expect(mock.history.get[0].params).toEqual({});
+      expect(result).toEqual(listResponse);
+    });
+
+    it("sends every filter and the pagination params given.", async () => {
+      const params = {
+        list_id: 3229,
+        segment_id: 12,
+        status: "subscribed" as const,
+        email: "john@",
+        per_page: 50,
+        token: nextToken,
+      };
+
+      expect.assertions(2);
+
+      mock.onGet(endpoint, { params }).reply(200, listResponse);
+      const result = await contactsAPI.getList(params);
+
+      expect(mock.history.get[0].params).toEqual(params);
+      expect(result).toEqual(listResponse);
+    });
+
+    it("sends only the filters given.", async () => {
+      expect.assertions(1);
+
+      mock.onGet(endpoint).reply(200, listResponse);
+      await contactsAPI.getList({ segment_id: 12, status: "unsubscribed" });
+
+      expect(mock.history.get[0].params).toEqual({
+        segment_id: 12,
+        status: "unsubscribed",
+      });
+    });
+
+    it("omits a null token, so pagination.next_token can be passed as is.", async () => {
+      expect.assertions(1);
+
+      mock.onGet(endpoint).reply(200, listResponse);
+      await contactsAPI.getList({ list_id: 3229, token: null });
+
+      expect(mock.history.get[0].params).toEqual({ list_id: 3229 });
+    });
+
+    it("fails with the error of an invalid filter.", async () => {
+      expect.assertions(2);
+
+      mock
+        .onGet(endpoint)
+        .reply(422, { errors: { segment_id: ["not found"] } });
+
+      try {
+        await contactsAPI.getList({ segment_id: 999 });
+      } catch (error) {
+        expect(error).toBeInstanceOf(MailtrapError);
+        if (error instanceof MailtrapError) {
+          expect(error.message).toEqual("segment_id: not found");
+        }
+      }
+    });
   });
 
   describe("get(): ", () => {
