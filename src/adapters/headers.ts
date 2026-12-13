@@ -1,3 +1,5 @@
+import { SendMailOptions } from "nodemailer";
+
 import CONFIG from "../config";
 
 import { MailtrapHeaders } from "../types/mailtrap";
@@ -72,6 +74,53 @@ function adaptHeaderValue(value: unknown, depth = 0): string | undefined {
   }
 
   return undefined;
+}
+
+/**
+ * Wraps a message id in angle brackets unless it already has them, as nodemailer does.
+ */
+function adaptMessageId(id: string): string {
+  const start = id.startsWith("<") ? "" : "<";
+  const end = id.endsWith(">") ? "" : ">";
+
+  return `${start}${id}${end}`;
+}
+
+/**
+ * Adds the `In-Reply-To` and `References` headers built from the `inReplyTo` and `references` message options.
+ * As in nodemailer, an option replaces a custom header of the same name, whatever its case.
+ */
+export function adaptThreadHeaders(
+  { inReplyTo, references }: SendMailOptions,
+  headers?: MailtrapHeaders
+): MailtrapHeaders | undefined {
+  const parent =
+    typeof inReplyTo === "string" ? adaptLineBreaks(inReplyTo).trim() : "";
+  const referenceIds = ([] as string[])
+    .concat(references || [])
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const threadHeaders: MailtrapHeaders = {
+    ...(parent && { "In-Reply-To": adaptMessageId(parent) }),
+    ...(referenceIds.length && {
+      References: referenceIds.map(adaptMessageId).join(" "),
+    }),
+  };
+  const replaced = Object.keys(threadHeaders).map((name) => name.toLowerCase());
+
+  if (!replaced.length) {
+    return headers;
+  }
+
+  return {
+    ...Object.fromEntries(
+      Object.entries(headers || {}).filter(
+        ([name]) => !replaced.includes(name.toLowerCase())
+      )
+    ),
+    ...threadHeaders,
+  };
 }
 
 /**

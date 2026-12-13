@@ -1,6 +1,6 @@
 import adaptAttachment from "./attachement";
 import adaptContent from "./content";
-import adaptHeaders from "./headers";
+import adaptHeaders, { adaptThreadHeaders } from "./headers";
 import adaptRecipients, { adaptFirstRecipient } from "./recipients";
 
 import CONFIG from "../config";
@@ -32,8 +32,13 @@ export default function adaptMail(data: MailtrapMailOptions): Mail | SendError {
     reply_to: adaptFirstRecipient(data.replyTo),
   };
 
-  if (data.headers) {
-    mail.headers = adaptHeaders(data.headers);
+  const headers = adaptThreadHeaders(
+    data,
+    data.headers ? adaptHeaders(data.headers) : undefined
+  );
+
+  if (headers) {
+    mail.headers = headers;
   }
 
   if (data.attachments) {
