@@ -354,6 +354,32 @@ describe("adapters/mail: ", () => {
       });
     });
 
+    it("removes whitespace inside a folded id before splitting `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references: "<root@\r\n example.com> <parent@example.com>",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References: "<root@example.com> <parent@example.com>",
+      });
+    });
+
+    it("strips control characters from `inReplyTo` and `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        inReplyTo: "parent\x00@example.com",
+        references: "<root\x7f@example.com>",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        "In-Reply-To": "<parent@example.com>",
+        References: "<root@example.com>",
+      });
+    });
+
     it("keeps custom threading headers when the options are blank.", () => {
       const result = adaptMail({
         from: "mock-from",

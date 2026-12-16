@@ -33,7 +33,8 @@ export default function adaptMail(data: MailtrapMailOptions): Mail | SendError {
   };
 
   const headers = adaptThreadHeaders(
-    data,
+    data.inReplyTo,
+    data.references,
     data.headers ? adaptHeaders(data.headers) : undefined
   );
 

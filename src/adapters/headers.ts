@@ -77,6 +77,17 @@ function adaptHeaderValue(value: unknown, depth = 0): string | undefined {
 }
 
 /**
+ * Replaces line breaks with spaces and drops the other control characters, as nodemailer does in message id headers.
+ */
+function adaptMessageIdValue(value: string): string {
+  return adaptLineBreaks(value).replace(
+    // eslint-disable-next-line no-control-regex
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,
+    ""
+  );
+}
+
+/**
  * Wraps a message id in angle brackets unless it already has them, as nodemailer does.
  */
 function adaptMessageId(id: string): string {
@@ -88,16 +99,23 @@ function adaptMessageId(id: string): string {
 
 /**
  * Adds the `In-Reply-To` and `References` headers built from the `inReplyTo` and `references` message options.
- * As in nodemailer, an option replaces a custom header of the same name, whatever its case.
+ * As in nodemailer, an option replaces a custom header of the same name, whatever its case. Unlike nodemailer, which writes `<>` for a blank `inReplyTo`, a blank option leaves the custom header in place.
  */
 export function adaptThreadHeaders(
-  { inReplyTo, references }: SendMailOptions,
+  inReplyTo: SendMailOptions["inReplyTo"],
+  references: SendMailOptions["references"],
   headers?: MailtrapHeaders
 ): MailtrapHeaders | undefined {
   const parent =
-    typeof inReplyTo === "string" ? adaptLineBreaks(inReplyTo).trim() : "";
+    typeof inReplyTo === "string" ? adaptMessageIdValue(inReplyTo).trim() : "";
   const referenceIds = ([] as string[])
     .concat(references || [])
+    .map((value) =>
+      // a folded id has whitespace inside its brackets, which must not split it
+      adaptMessageIdValue(value).replace(/<[^>]*>/g, (id) =>
+        id.replace(/\s/g, "")
+      )
+    )
     .join(" ")
     .split(/\s+/)
     .filter(Boolean);
