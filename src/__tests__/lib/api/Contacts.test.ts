@@ -9,6 +9,7 @@ describe("lib/api/Contacts: ", () => {
   describe("class Contacts(): ", () => {
     describe("init: ", () => {
       it("initializes with all necessary params.", () => {
+        expect(contactsAPI).toHaveProperty("getList");
         expect(contactsAPI).toHaveProperty("create");
         expect(contactsAPI).toHaveProperty("get");
         expect(contactsAPI).toHaveProperty("update");

@@ -11,6 +11,7 @@ import GeneralAPI from "../../lib/api/General";
 import SandboxAPI from "../../lib/api/Sandbox";
 import TestingAPI from "../../lib/api/Testing";
 import ContactLists from "../../lib/api/ContactLists";
+import ContactSegmentsBaseAPI from "../../lib/api/ContactSegments";
 import Contacts from "../../lib/api/Contacts";
 import ContactExportsBaseAPI from "../../lib/api/ContactExports";
 import TemplatesBaseAPI from "../../lib/api/Templates";
@@ -854,6 +855,32 @@ describe("lib/mailtrap-client: ", () => {
 
         const contactListsClient = client.contactLists;
         expect(contactListsClient).toBeInstanceOf(ContactLists);
+      });
+    });
+
+    describe("get contactSegments(): ", () => {
+      it("rejects with Mailtrap error, when `accountId` is missing.", () => {
+        const client = new MailtrapClient({
+          token: "MY_API_TOKEN",
+        });
+        expect.assertions(1);
+
+        try {
+          client.contactSegments;
+        } catch (error) {
+          expect(error).toEqual(new MailtrapError(ACCOUNT_ID_MISSING));
+        }
+      });
+
+      it("returns contact segments API object when accountId is provided.", () => {
+        const client = new MailtrapClient({
+          token: "MY_API_TOKEN",
+          accountId: 10,
+        });
+        expect.assertions(1);
+
+        const contactSegmentsClient = client.contactSegments;
+        expect(contactSegmentsClient).toBeInstanceOf(ContactSegmentsBaseAPI);
       });
     });
 
