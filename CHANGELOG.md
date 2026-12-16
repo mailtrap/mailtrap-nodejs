@@ -1,3 +1,20 @@
+## [6.3.1] - 2026-12-16
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* Build and type-check with TypeScript 7 by @Rabsztok in https://github.com/mailtrap/mailtrap-nodejs/pull/202
+* Update the aliased TypeScript dev dependencies every week by @Rabsztok in https://github.com/mailtrap/mailtrap-nodejs/pull/203
+### Dependencies
+* build(deps): bump cross-spawn from 7.0.6 to 7.1.2 in the security group across 1 directory by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/200
+* build(deps-dev): bump axios-mock-adapter from 1.21.2 to 2.1.0 by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/206
+* build(deps): bump the minor-and-patch group with 2 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/204
+* build(deps-dev): bump the babel group with 3 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/205
+
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-nodejs/compare/v6.3.0...v6.3.1
+
 ## [6.3.0] - 2026-12-07
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
