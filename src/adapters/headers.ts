@@ -1,3 +1,5 @@
+import { SendMailOptions } from "nodemailer";
+
 import CONFIG from "../config";
 
 import { MailtrapHeaders } from "../types/mailtrap";
@@ -72,6 +74,71 @@ function adaptHeaderValue(value: unknown, depth = 0): string | undefined {
   }
 
   return undefined;
+}
+
+/**
+ * Replaces line breaks with spaces and drops the other control characters, as nodemailer does in message id headers.
+ */
+function adaptMessageIdValue(value: string): string {
+  return adaptLineBreaks(value).replace(
+    // eslint-disable-next-line no-control-regex
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,
+    ""
+  );
+}
+
+/**
+ * Wraps a message id in angle brackets unless it already has them, as nodemailer does.
+ */
+function adaptMessageId(id: string): string {
+  const start = id.startsWith("<") ? "" : "<";
+  const end = id.endsWith(">") ? "" : ">";
+
+  return `${start}${id}${end}`;
+}
+
+/**
+ * Adds the `In-Reply-To` and `References` headers built from the `inReplyTo` and `references` message options.
+ * As in nodemailer, an option replaces a custom header of the same name, whatever its case. Unlike nodemailer, which writes `<>` for a blank `inReplyTo`, a blank option leaves the custom header in place. Empty entries in `references` are omitted, where nodemailer writes `<>`.
+ */
+export function adaptThreadHeaders(
+  inReplyTo: SendMailOptions["inReplyTo"],
+  references: SendMailOptions["references"],
+  headers?: MailtrapHeaders
+): MailtrapHeaders | undefined {
+  const parent =
+    typeof inReplyTo === "string" ? adaptMessageIdValue(inReplyTo).trim() : "";
+  const referenceIds = ([] as string[])
+    .concat(references || [])
+    .map((value) =>
+      // a folded id has whitespace inside its brackets, which must not split it
+      adaptMessageIdValue((value || "").toString()).replace(/<[^>]*>/g, (id) =>
+        id.replace(/\s/g, "")
+      )
+    )
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const threadHeaders: MailtrapHeaders = {
+    ...(parent && { "In-Reply-To": adaptMessageId(parent) }),
+    ...(referenceIds.length && {
+      References: referenceIds.map(adaptMessageId).join(" "),
+    }),
+  };
+  const replaced = Object.keys(threadHeaders).map((name) => name.toLowerCase());
+
+  if (!replaced.length) {
+    return headers;
+  }
+
+  return {
+    ...Object.fromEntries(
+      Object.entries(headers || {}).filter(
+        ([name]) => !replaced.includes(name.toLowerCase())
+      )
+    ),
+    ...threadHeaders,
+  };
 }
 
 /**
