@@ -354,6 +354,18 @@ describe("adapters/mail: ", () => {
       });
     });
 
+    it("skips missing entries in `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references: [undefined, "<parent@example.com>"] as any,
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References: "<parent@example.com>",
+      });
+    });
+
     it("removes whitespace inside a folded id before splitting `references`.", () => {
       const result = adaptMail({
         from: "mock-from",

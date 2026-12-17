@@ -99,7 +99,7 @@ function adaptMessageId(id: string): string {
 
 /**
  * Adds the `In-Reply-To` and `References` headers built from the `inReplyTo` and `references` message options.
- * As in nodemailer, an option replaces a custom header of the same name, whatever its case. Unlike nodemailer, which writes `<>` for a blank `inReplyTo`, a blank option leaves the custom header in place.
+ * As in nodemailer, an option replaces a custom header of the same name, whatever its case. Unlike nodemailer, which writes `<>` for a blank `inReplyTo`, a blank option leaves the custom header in place. Empty entries in `references` are omitted, where nodemailer writes `<>`.
  */
 export function adaptThreadHeaders(
   inReplyTo: SendMailOptions["inReplyTo"],
@@ -112,7 +112,7 @@ export function adaptThreadHeaders(
     .concat(references || [])
     .map((value) =>
       // a folded id has whitespace inside its brackets, which must not split it
-      adaptMessageIdValue(value).replace(/<[^>]*>/g, (id) =>
+      adaptMessageIdValue((value || "").toString()).replace(/<[^>]*>/g, (id) =>
         id.replace(/\s/g, "")
       )
     )
