@@ -72,7 +72,11 @@ export interface ContactsPagination {
   token: string | null;
   /** Always `null`: the cursor can't go backwards. */
   prev_token: string | null;
-  /** Cursor of the next page, or `null` on the last page. */
+  /**
+   * Cursor of the next page, or `null` when a page comes back with fewer
+   * contacts than `per_page`. A full page always gets a cursor, so the page
+   * after it can be empty.
+   */
   next_token: string | null;
   first_url: string;
   /** Always `null`: the cursor can't go backwards. */

@@ -69,7 +69,8 @@ client.contacts
     console.log("Contacts, first page:", firstPage.data);
 
     // Pagination is cursor based: pass `next_token` back as `token` to get
-    // the next page. It is `null` on the last page.
+    // the next page. It is `null` once a page has fewer contacts than
+    // `per_page`; after a full last page the next one comes back empty.
     const nextToken = firstPage.pagination.next_token;
     if (nextToken) {
       const nextPage = await client.contacts.getList({
