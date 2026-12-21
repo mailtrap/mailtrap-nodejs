@@ -82,6 +82,7 @@ export interface ContactsPagination {
 }
 
 export interface ListContactsResponse {
-  data: Contact[];
+  /** The list leaves out `subscription_topics`; `contacts.get` returns them. */
+  data: Omit<Contact, "subscription_topics">[];
   pagination: ContactsPagination;
 }
