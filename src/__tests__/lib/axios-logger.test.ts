@@ -283,6 +283,82 @@ describe("lib/axios-logger: ", () => {
       }
     });
 
+    it("lists every field when name comes with other fields", () => {
+      const responseData = {
+        errors: {
+          name: ["can't be blank"],
+          conditions: ["group 1, condition 1: unknown field"],
+        },
+      };
+      // @ts-ignore
+      const axiosError = new AxiosError(
+        "Request failed",
+        "422",
+        { headers: {} } as any,
+        {
+          data: responseData,
+          status: 422,
+        }
+      );
+      axiosError.response = {
+        data: responseData,
+        status: 422,
+        statusText: "Unprocessable Entity",
+        headers: {},
+        config: {} as any,
+      };
+
+      expect.assertions(2);
+
+      try {
+        axiosLogger(axiosError);
+      } catch (error) {
+        expect(error).toBeInstanceOf(MailtrapError);
+        if (error instanceof MailtrapError) {
+          expect(error.message).toBe(
+            "name: can't be blank; conditions: group 1, condition 1: unknown field"
+          );
+        }
+      }
+    });
+
+    it("lists every field when base comes with other fields", () => {
+      const responseData = {
+        errors: {
+          base: ["Something went wrong"],
+          email: ["is invalid"],
+        },
+      };
+      // @ts-ignore
+      const axiosError = new AxiosError(
+        "Request failed",
+        "422",
+        { headers: {} } as any,
+        {
+          data: responseData,
+          status: 422,
+        }
+      );
+      axiosError.response = {
+        data: responseData,
+        status: 422,
+        statusText: "Unprocessable Entity",
+        headers: {},
+        config: {} as any,
+      };
+
+      expect.assertions(2);
+
+      try {
+        axiosLogger(axiosError);
+      } catch (error) {
+        expect(error).toBeInstanceOf(MailtrapError);
+        if (error instanceof MailtrapError) {
+          expect(error.message).toBe("Something went wrong; email: is invalid");
+        }
+      }
+    });
+
     it("extracts errors from object with field-specific errors", () => {
       const responseData = {
         errors: {

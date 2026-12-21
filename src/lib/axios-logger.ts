@@ -165,11 +165,17 @@ function extractErrorMessage(data: unknown, defaultMessage: string): string {
       !Array.isArray(errors) &&
       errors !== null
     ) {
-      // check for name/base properties first (legacy format)
+      // a lone name or base list is shown without the field name (legacy
+      // format); next to other fields, every field is listed below
+      const isSingleField = Object.keys(errors).length === 1;
       const errorNames =
-        hasErrorProperty(errors, "name") && errors.name.join(", ");
+        isSingleField &&
+        hasErrorProperty(errors, "name") &&
+        errors.name.join(", ");
       const errorBase =
-        hasErrorProperty(errors, "base") && errors.base.join(", ");
+        isSingleField &&
+        hasErrorProperty(errors, "base") &&
+        errors.base.join(", ");
 
       if (errorNames) return errorNames;
       if (errorBase) return errorBase;
