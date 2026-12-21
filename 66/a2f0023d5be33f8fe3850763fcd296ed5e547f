@@ -1,0 +1,19 @@
+src/types/api/contacts.ts
+  s_b92d175c2bcad4::t_176bf9397b3cc0 85-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "66a2f0023d5be33f8fe3850763fcd296ed5e547f",
+  "prompts": {},
+  "sessions": {
+    "s_b92d175c2bcad4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d92439e0-eb1a-4f86-a7b5-0e072ff85f19",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
