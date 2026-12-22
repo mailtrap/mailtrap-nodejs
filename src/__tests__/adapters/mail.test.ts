@@ -319,5 +319,91 @@ describe("adapters/mail: ", () => {
 
       expect(result).toEqual(expectedResult);
     });
+
+    it("maps `inReplyTo` and `references` to headers, adding angle brackets.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        inReplyTo: "parent@example.com",
+        references: ["<root@example.com>", "parent@example.com"],
+      });
+
+      expect(result).toHaveProperty("headers", {
+        "In-Reply-To": "<parent@example.com>",
+        References: "<root@example.com> <parent@example.com>",
+      });
+    });
+
+    it("lets `inReplyTo` and `references` override custom headers, as nodemailer does.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        headers: {
+          "in-reply-to": "<old@example.com>",
+          REFERENCES: "<old@example.com>",
+          "X-Custom": "kept",
+        },
+        inReplyTo: "<new@example.com>",
+        references: "<root@example.com>\r\n new@example.com",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        "X-Custom": "kept",
+        "In-Reply-To": "<new@example.com>",
+        References: "<root@example.com> <new@example.com>",
+      });
+    });
+
+    it("skips missing entries in `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references: [undefined, "<parent@example.com>"] as any,
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References: "<parent@example.com>",
+      });
+    });
+
+    it("removes whitespace inside a folded id before splitting `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references: "<root@\r\n example.com> <parent@example.com>",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References: "<root@example.com> <parent@example.com>",
+      });
+    });
+
+    it("strips control characters from `inReplyTo` and `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        inReplyTo: "parent\x00@example.com",
+        references: "<root\x7f@example.com>",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        "In-Reply-To": "<parent@example.com>",
+        References: "<root@example.com>",
+      });
+    });
+
+    it("keeps custom threading headers when the options are blank.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        headers: { References: "<root@example.com>" },
+        inReplyTo: " ",
+        references: [],
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References: "<root@example.com>",
+      });
+    });
   });
 });
