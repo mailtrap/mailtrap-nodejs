@@ -1,0 +1,19 @@
+src/lib/axios-logger.ts
+  s_89ab2571e21aff::t_8220901a0d004b 168-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "90aea0c0d5468e748e9ed8d4873a0e59b054307d",
+  "prompts": {},
+  "sessions": {
+    "s_89ab2571e21aff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7208ca8c-abe4-4f04-8911-4427bedd93c0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
