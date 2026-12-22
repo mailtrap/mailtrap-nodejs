@@ -178,5 +178,90 @@ describe("lib/transport: ", () => {
         expect(content).toBe(readFileSync(__filename).toString("base64"));
       });
     });
+
+    describe("icalEvent: ", () => {
+      let mock: AxiosMockAdapter;
+
+      const ics = "BEGIN:VCALENDAR\r\nSUMMARY:Réunion\r\nEND:VCALENDAR";
+
+      beforeAll(() => {
+        mock = new AxiosMockAdapter(axios);
+        mock
+          .onPost(`${SENDING_ENDPOINT}/api/send`)
+          .reply(200, { success: true, message_ids: ["mock-message-id"] })
+          .onAny()
+          .reply(404);
+      });
+
+      afterEach(() => {
+        mock.resetHistory();
+      });
+
+      afterAll(() => {
+        mock.restore();
+      });
+
+      const sendMail = async (options: object) => {
+        const transport = nodemailer.createTransport(
+          mailtrapTransport({ token: "mock-token" })
+        );
+
+        await transport.sendMail({
+          from: "sender@example.com",
+          to: "recipient@example.com",
+          subject: "mock-subject",
+          text: "mock-text",
+          ...options,
+        });
+
+        const [request] = mock.history.post;
+
+        return JSON.parse(request.data).attachments;
+      };
+
+      it("sends a string event as a calendar attachment.", async () => {
+        const attachments = await sendMail({ icalEvent: ics });
+
+        expect(attachments).toEqual([
+          {
+            filename: "invite.ics",
+            content: Buffer.from(ics).toString("base64"),
+            disposition: "attachment",
+            type: "text/calendar; charset=utf-8; method=PUBLISH",
+          },
+        ]);
+      });
+
+      it("keeps `method` and `filename` of the event.", async () => {
+        const [attachment] = await sendMail({
+          icalEvent: {
+            method: "request",
+            filename: "meeting.ics",
+            content: Buffer.from(ics),
+          },
+        });
+
+        expect(attachment).toEqual({
+          filename: "meeting.ics",
+          content: Buffer.from(ics).toString("base64"),
+          disposition: "attachment",
+          type: "text/calendar; charset=utf-8; method=REQUEST",
+        });
+      });
+
+      it("adds the event after the other attachments.", async () => {
+        const attachments = await sendMail({
+          attachments: [{ filename: "mock.txt", content: "hello" }],
+          icalEvent: { path: __filename },
+        });
+
+        expect(
+          attachments.map(({ filename }: { filename: string }) => filename)
+        ).toEqual(["mock.txt", "invite.ics"]);
+        expect(attachments[1].content).toBe(
+          readFileSync(__filename).toString("base64")
+        );
+      });
+    });
   });
 });
