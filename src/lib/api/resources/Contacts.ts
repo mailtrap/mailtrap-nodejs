@@ -5,6 +5,8 @@ import {
   ContactData,
   ContactResponse,
   ContactUpdateData,
+  ListContactsParams,
+  ListContactsResponse,
 } from "../../../types/api/contacts";
 
 const { CLIENT_SETTINGS } = CONFIG;
@@ -18,6 +20,27 @@ export default class ContactsApi {
   constructor(client: AxiosInstance, accountId: number) {
     this.client = client;
     this.contactsURL = `${GENERAL_ENDPOINT}/api/accounts/${accountId}/contacts`;
+  }
+
+  /**
+   * Lists the account's contacts, sending only the filters given. The result
+   * is wrapped in a `{ data, pagination }` envelope; pagination is cursor
+   * based: pass `pagination.next_token` as `token` to get the next page.
+   */
+  public async getList(params?: ListContactsParams) {
+    const query = {
+      ...(params?.list_id != null && { list_id: params.list_id }),
+      ...(params?.segment_id != null && { segment_id: params.segment_id }),
+      ...(params?.status != null && { status: params.status }),
+      ...(params?.email != null && { email: params.email }),
+      ...(params?.per_page != null && { per_page: params.per_page }),
+      ...(params?.token != null && { token: params.token }),
+    };
+
+    return this.client.get<ListContactsResponse, ListContactsResponse>(
+      this.contactsURL,
+      { params: query }
+    );
   }
 
   /**

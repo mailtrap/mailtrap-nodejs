@@ -2,6 +2,9 @@ import { MailtrapClient } from "mailtrap";
 
 const TOKEN = "<YOUR-TOKEN-HERE>";
 const ACCOUNT_ID = "<YOUR-ACCOUNT-ID-HERE>"
+// Optional: set to a segment ID to list only that segment's contacts. Left
+// as is, the example lists all subscribed contacts.
+const SEGMENT_ID = Number("<YOUR-SEGMENT-ID-HERE>");
 
 const client = new MailtrapClient({
   token: TOKEN,
@@ -55,6 +58,27 @@ client.contacts
     // Get contact by email
     const getResponse = await client.contacts.get(contactData.email);
     console.log("Contact retrieved:", getResponse.data);
+
+    // List the subscribed contacts, of one segment when SEGMENT_ID is set.
+    // Filters can also be `list_id` and `email`; only the ones given are sent.
+    const filters = {
+      status: "subscribed" as const,
+      ...(Number.isInteger(SEGMENT_ID) && { segment_id: SEGMENT_ID }),
+    };
+    const firstPage = await client.contacts.getList(filters);
+    console.log("Contacts, first page:", firstPage.data);
+
+    // Pagination is cursor based: pass `next_token` back as `token` to get
+    // the next page. It is `null` once a page has fewer contacts than
+    // `per_page`; after a full last page the next one comes back empty.
+    const nextToken = firstPage.pagination.next_token;
+    if (nextToken) {
+      const nextPage = await client.contacts.getList({
+        ...filters,
+        token: nextToken,
+      });
+      console.log("Contacts, next page:", nextPage.data);
+    }
 
     // Update contact
     const updateResponse = await client.contacts
