@@ -165,20 +165,14 @@ function extractErrorMessage(data: unknown, defaultMessage: string): string {
       !Array.isArray(errors) &&
       errors !== null
     ) {
-      // a lone name or base list is shown without the field name (legacy
-      // format); next to other fields, every field is listed below
-      const isSingleField = Object.keys(errors).length === 1;
-      const errorNames =
-        isSingleField &&
-        hasErrorProperty(errors, "name") &&
-        errors.name.join(", ");
-      const errorBase =
-        isSingleField &&
-        hasErrorProperty(errors, "base") &&
-        errors.base.join(", ");
-
-      if (errorNames) return errorNames;
-      if (errorBase) return errorBase;
+      // a lone name list is shown without the field name (legacy format);
+      // base never has a prefix (see formatFieldError)
+      if (
+        Object.keys(errors).length === 1 &&
+        hasErrorProperty(errors, "name")
+      ) {
+        return errors.name.join(", ");
+      }
 
       // extract field-specific errors (e.g., { "email": ["is invalid", ...] })
       const fieldMessages = extractFieldErrors(
