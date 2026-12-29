@@ -378,6 +378,35 @@ describe("adapters/mail: ", () => {
       });
     });
 
+    it("keeps whitespace after an unclosed bracket as a separator in `references`.", () => {
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references:
+          "<root@\r\n example.com> <parent@example.com other@example.com",
+      });
+
+      expect(result).toHaveProperty("headers", {
+        References:
+          "<root@example.com> <parent@example.com> <other@example.com>",
+      });
+    });
+
+    it("adapts `references` with many unclosed brackets in linear time.", () => {
+      const brackets = "<".repeat(64000);
+      const start = performance.now();
+      const result = adaptMail({
+        from: "mock-from",
+        subject: "mock-subject",
+        references: `<root@example.com> ${brackets}`,
+      });
+
+      expect(performance.now() - start).toBeLessThan(1000);
+      expect(result).toHaveProperty("headers", {
+        References: `<root@example.com> ${brackets}>`,
+      });
+    });
+
     it("strips control characters from `inReplyTo` and `references`.", () => {
       const result = adaptMail({
         from: "mock-from",

@@ -112,8 +112,9 @@ export function adaptThreadHeaders(
     .concat(references || [])
     .map((value) =>
       // a folded id has whitespace inside its brackets, which must not split it
-      adaptMessageIdValue((value || "").toString()).replace(/<[^>]*>/g, (id) =>
-        id.replace(/\s/g, "")
+      // the optional `>` lets an unclosed `<` match up to the end once, instead of being rescanned from every `<`
+      adaptMessageIdValue((value || "").toString()).replace(/<[^>]*>?/g, (id) =>
+        id.endsWith(">") ? id.replace(/\s/g, "") : id
       )
     )
     .join(" ")
