@@ -1,3 +1,18 @@
+## [6.4.0] - 2026-12-30
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* Add contact segments and the contacts list by @oshchyhol in https://github.com/mailtrap/mailtrap-nodejs/pull/207
+### Dependencies
+* build(deps): bump the minor-and-patch group with 3 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/210
+* build(deps-dev): bump the minor-and-patch group with 2 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/214
+* build(deps-dev): bump the babel group with 2 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-nodejs/pull/215
+
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-nodejs/compare/v6.3.1...v6.4.0
+
 ## [6.3.1] - 2026-12-16
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
