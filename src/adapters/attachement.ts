@@ -3,7 +3,7 @@ import adaptContent from "./content";
 import CONFIG from "../config";
 
 import { Attachment } from "../types/mailtrap";
-import { NodemailerAttachment } from "../types/transport";
+import { NodemailerAttachment, NodemailerIcalEvent } from "../types/transport";
 
 const { ERRORS } = CONFIG;
 const { FILENAME_REQUIRED } = ERRORS;
@@ -73,4 +73,20 @@ export default function adaptAttachment(
     content_id: nodemailerAttachment.cid,
     type: adaptType(nodemailerAttachment.contentType, content, encoding),
   };
+}
+
+/**
+ * Adopts Nodemailer `icalEvent` to a calendar attachment for Mailtrap.
+ * The filename and method default to the ones Nodemailer uses. Unlike Nodemailer, which also adds the event as a `text/calendar` alternative of the body, only the attachment is sent.
+ */
+export function adaptIcalEvent(icalEvent: NodemailerIcalEvent): Attachment {
+  const method = (icalEvent.method || "PUBLISH").trim().toUpperCase();
+
+  return adaptAttachment({
+    filename: icalEvent.filename || "invite.ics",
+    content: icalEvent.content,
+    encoding: icalEvent.encoding,
+    contentType: `text/calendar; charset=utf-8; method=${method}`,
+    contentDisposition: "attachment",
+  });
 }

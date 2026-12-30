@@ -1,4 +1,4 @@
-import adaptAttachment from "./attachement";
+import adaptAttachment, { adaptIcalEvent } from "./attachement";
 import adaptContent from "./content";
 import adaptHeaders from "./headers";
 import adaptRecipients, { adaptFirstRecipient } from "./recipients";
@@ -6,7 +6,7 @@ import adaptRecipients, { adaptFirstRecipient } from "./recipients";
 import CONFIG from "../config";
 
 import { CommonMail, Mail, MailContent, SendError } from "../types/mailtrap";
-import { MailtrapMailOptions } from "../types/transport";
+import { MailtrapMailOptions, NodemailerIcalEvent } from "../types/transport";
 
 const { ERRORS } = CONFIG;
 const { SUBJECT_REQUIRED, FROM_REQUIRED } = ERRORS;
@@ -38,6 +38,13 @@ export default function adaptMail(data: MailtrapMailOptions): Mail | SendError {
 
   if (data.attachments) {
     mail.attachments = data.attachments.map(adaptAttachment);
+  }
+
+  if (data.icalEvent) {
+    mail.attachments = [
+      ...(mail.attachments ?? []),
+      adaptIcalEvent(data.icalEvent as NodemailerIcalEvent),
+    ];
   }
 
   if (data.customVariables) {

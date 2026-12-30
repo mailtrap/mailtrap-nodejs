@@ -54,6 +54,11 @@ export type NodemailerAttachment = NonNullable<
   SendMailOptions["attachments"]
 >[number];
 
+/**
+ * `icalEvent` as the transport receives it: Nodemailer resolves a string or Buffer event into an object with `content`.
+ */
+export type NodemailerIcalEvent = NodemailerAttachment & { method?: string };
+
 type AdditionalFields = {
   category?: string;
   custom_variables?: CustomVariables;
