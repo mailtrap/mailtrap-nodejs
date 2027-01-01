@@ -51,15 +51,15 @@
     semver "^6.3.1"
 
 "@babel/core@^8.1.2":
-  version "8.1.8"
-  resolved "https://registry.yarnpkg.com/@babel/core/-/core-8.1.8.tgz#2648269183ece1e1ad71f545589f456bd93b190a"
-  integrity sha512-OjxntTfWAy184nySj9rZPkN3XqW2VAN9E9r1dvla61+HMUiPMlOrl8mN59i22MoFAVooE20rnZrezM8JGpI2mA==
+  version "8.1.9"
+  resolved "https://registry.yarnpkg.com/@babel/core/-/core-8.1.9.tgz#a6032c04692cdfc2936d4240f29aa827aec3f2c3"
+  integrity sha512-O6KiOenOU86KVgv+93zq8QKLvg1pljxWHMApSi2wdWC7ZV4Mgt/v7htasbYWsBh4OMLCNVQqgJX5ALYl93l68g==
   dependencies:
     "@babel/code-frame" "^8.1.8"
-    "@babel/generator" "^8.1.8"
+    "@babel/generator" "^8.1.9"
     "@babel/helper-compilation-targets" "^8.1.5"
     "@babel/helpers" "^8.1.8"
-    "@babel/parser" "^8.1.8"
+    "@babel/parser" "^8.1.9"
     "@babel/template" "^8.1.5"
     "@babel/traverse" "^8.1.8"
     "@babel/types" "^8.1.8"
@@ -84,7 +84,7 @@
     "@jridgewell/trace-mapping" "^0.3.28"
     jsesc "^3.0.2"
 
-"@babel/generator@^8.1.8":
+"@babel/generator@^8.1.8", "@babel/generator@^8.1.9":
   version "8.1.9"
   resolved "https://registry.yarnpkg.com/@babel/generator/-/generator-8.1.9.tgz#18cd9f3815726c318ae79ce8f4c559e8883783fa"
   integrity sha512-Xifz+mfkJT1FhZ2H5UhimkjQ1vn97uJPaKWL5UQcm7EIHFzIOiO39xuhjAS58oe/nT0xvNs96+B2rbuQ/Ydiqg==
